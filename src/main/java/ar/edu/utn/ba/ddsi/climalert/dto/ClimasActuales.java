@@ -13,11 +13,8 @@ import lombok.NoArgsConstructor;
 public class ClimasActuales {
 
     @JsonProperty("temp_c")
-    private String temperatura;
+    private Double temperatura;
 
     @JsonProperty("humidity")
-    private String humedad;
-
-    @JsonProperty("name")
-    private String nombre;
+    private Integer humedad;
 }

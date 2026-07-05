@@ -2,6 +2,7 @@ package ar.edu.utn.ba.ddsi.climalert.servicies;
 
 import ar.edu.utn.ba.ddsi.climalert.config.RestWeatherProperties;
 import ar.edu.utn.ba.ddsi.climalert.dto.ClimasActuales;
+import ar.edu.utn.ba.ddsi.climalert.dto.RespuestaClimaDTO;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -21,7 +22,7 @@ public class BuscadorDeClimas {
         this.properties = properties;
     }
 
-   public List<ClimasActuales> buscarPorCiudad(String nombre){
+   public RespuestaClimaDTO buscarPorCiudad(String nombre){
             URI uri = UriComponentsBuilder.fromUriString(properties.getBaseUrl())
                     .path("/current.json") // ENDPOINT
                     .queryParam("key", "3ed5cb01bd31476ab19180738262705")
@@ -29,8 +30,7 @@ public class BuscadorDeClimas {
                     .build()
                     .toUri();
 
-            ClimasActuales[] cuerpo = restTemplate.getForObject(uri, ClimasActuales[].class);
-            return cuerpo == null || cuerpo.length == 0 ? List.of() : Arrays.asList(cuerpo);
+       return restTemplate.getForObject(uri, RespuestaClimaDTO.class);
         }
     }
 

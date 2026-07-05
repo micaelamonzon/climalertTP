@@ -1,2 +1,3 @@
-climalert:
+weatherapi:
   base-url: http://api.weatherapi.com/v1
+  api-key: 3ed5cb01bd31476ab19180738262705
