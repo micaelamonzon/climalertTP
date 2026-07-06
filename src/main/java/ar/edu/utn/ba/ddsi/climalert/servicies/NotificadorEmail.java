@@ -3,9 +3,11 @@ package ar.edu.utn.ba.ddsi.climalert.servicies;
 import ar.edu.utn.ba.ddsi.climalert.entities.ClimaHistorico;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 public class NotificadorEmail {
 
     private JavaMailSender enviarMail;

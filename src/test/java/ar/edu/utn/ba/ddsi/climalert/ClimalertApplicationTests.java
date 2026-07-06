@@ -1,17 +1,27 @@
 package ar.edu.utn.ba.ddsi.climalert;
 
 import ar.edu.utn.ba.ddsi.climalert.dto.ClimasActuales;
+import ar.edu.utn.ba.ddsi.climalert.dto.RespuestaClimaDTO;
+import ar.edu.utn.ba.ddsi.climalert.dto.UbicacionDTO;
+import ar.edu.utn.ba.ddsi.climalert.entities.ClimaHistorico;
 import ar.edu.utn.ba.ddsi.climalert.servicies.BuscadorDeClimas;
+import ar.edu.utn.ba.ddsi.climalert.servicies.NotificadorEmail;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 
-import static org.mockito.Mockito
-import static org.mockito.Mockito.when;*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 class ClimalertApplicationTests {
@@ -23,21 +33,35 @@ class ClimalertApplicationTests {
 	private BuscadorDeClimas buscadorDeClimas;
 
 	@Test
-	void buscarPorNombreDevuelveCABA() {
+	void buscarPorCiudadDevuelveClimaConAlerta() {
 
 		// simulo rta de API
-		ClimasActuales climaFicticio = new ClimasActuales("38.0", "70.0", "Buenos Aires");
+		UbicacionDTO ubicacionFicticia = new UbicacionDTO("Buenos Aires");
+		ClimasActuales climaFicticio = new ClimasActuales(38.0, 70);
+		RespuestaClimaDTO respuestaFicticia = new RespuestaClimaDTO(ubicacionFicticia, climaFicticio);
 
-		when(restTemplate.getForObject(any(URI.class), eq(ClimasActuales.class)))
-				.thenReturn(climaFicticio);
+		when(restTemplate.getForObject(any(URI.class), eq(RespuestaClimaDTO.class)))
+				.thenReturn(respuestaFicticia);
 
-		var opt = buscadorDeClimas.buscarPorCiudad("Buenos Aires");
+		RespuestaClimaDTO respuesta = buscadorDeClimas.buscarPorCiudad("Buenos Aires");
 
-
-		assertThat(opt).isPresent();
-		assertThat(opt.get().getNombre()).isEqualTo("Buenos Aires");
-		assertThat(Double.parseDouble(opt.get().getTemperatura())).isGreaterThan(35.0);
-		assertThat(Double.parseDouble(opt.get().getHumedad())).isGreaterThan(60.0);
+		assertThat(respuesta).isNotNull();
+		assertThat(respuesta.getUbicacion().getNombre()).isEqualTo("Buenos Aires");
+		assertThat(respuesta.getActual().getTemperatura()).isGreaterThan(35.0);
+		assertThat(respuesta.getActual().getHumedad()).isGreaterThan(60);
 	}
+	@MockitoBean
+	private JavaMailSender mailSender; // mockeo el mailSender, no se manda nada real
 
+	@Autowired
+	private NotificadorEmail notificadorEmail;
+
+	@Test
+	void enviarAlertaLlamaAlMailSender() {
+		ClimaHistorico clima = new ClimaHistorico("Buenos Aires", 38.0, 70, LocalDateTime.now());
+
+		notificadorEmail.enviarAlerta(clima);
+
+		Mockito.verify(mailSender).send(Mockito.any(SimpleMailMessage.class));
+	}
 }
